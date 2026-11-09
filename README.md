@@ -6,27 +6,26 @@
 
 **Technical report:** Y. Li, *Does an EEG foundation model's cross-subject advantage survive outside its pretraining corpus? Motor imagery and seizure detection*, Zenodo, 2026 (v1.1). [doi:10.5281/zenodo.23423535](https://doi.org/10.5281/zenodo.23423535)
 
-This project asks a harder question than within-subject classification: **can a model decode left- vs. right-hand motor imagery for people it never saw during training?**
+Question: can a model decode left- vs. right-hand motor imagery for people it never saw during training?
 
-Using PhysioNet EEG Motor Movement/Imagery data, I built subject-disjoint experiments comparing EEGNet with the pretrained LaBraM foundation model. The main lesson was not simply that a larger model performed better—it was that matching a pretrained model's original input distribution changed the experimental conclusion.
+Data: PhysioNet EEG Motor Movement/Imagery. I compare EEGNet trained from scratch with the pretrained LaBraM foundation model, with training, validation and test subjects kept disjoint.
 
-**At a glance (same protocol everywhere: only the model changes, every threshold and stopping point is chosen on validation subjects):**
+Summary. The protocol is the same in every comparison: only the model changes, and every threshold and stopping point is chosen on validation subjects.
 
 Both original datasets turned out to be in LaBraM's self-supervised pretraining corpus, so each study was repeated on a dataset outside it. [Details below](#held-out-replication-datasets-outside-labrams-pretraining-corpus).
 
 | Task | In LaBraM's pretraining corpus | Outside it |
 |---|---|---|
-| Motor imagery, accuracy (LaBraM vs. EEGNet) | PhysioNet, 50 subj.: **79.1% vs. 82.2%** | Cho2017, 52 subj.: **65.8% vs. 70.7%** |
-| Seizure detection, false alarms / 24 h (LaBraM vs. EEGNet, SzCORE) | Siena LOSO, 14 pat.: **7.7 vs. 33.7** (event F1 0.36 vs. 0.16) | CHB-MIT, 23 pat.: **10.2 vs. 16.6** (event F1 0.18 vs. 0.13) |
+| Motor imagery, accuracy (LaBraM vs. EEGNet) | PhysioNet, 50 subj.: 79.1% vs. 82.2% | Cho2017, 52 subj.: 65.8% vs. 70.7% |
+| Seizure detection, false alarms / 24 h (LaBraM vs. EEGNet, SzCORE) | Siena LOSO, 14 pat.: 7.7 vs. 33.7 (event F1 0.36 vs. 0.16) | CHB-MIT, 23 pat.: 10.2 vs. 16.6 (event F1 0.18 vs. 0.13) |
 
-- **Correction (2026-11-01).** Every EEGNet number before this date was produced under a PyTorch-MPS bug (grouped convolutions return wrong values when the batch size is a multiple of 32; `docs/mps_groupconv_bug.md`). Rerun with the fix, EEGNet trained from scratch is *above* fine-tuned LaBraM on both motor-imagery datasets (82.2 vs. 79.1 and 70.7 vs. 65.8), and matches fine-tuned CBraMod (82.3 / 71.4). The earlier "LaBraM leads by 24 / 13.5 points and the lead shrinks outside the corpus" result is withdrawn. Every model drops by a similar amount from PhysioNet to Cho2017, including a CBraMod trained from random initialisation (62.4% on Cho2017), so that drop is dataset difficulty, not overlap. LaBraM still needs its 0.1–75 Hz pretraining band (8–30 Hz: 48.8% / 55.7%).
+- Correction (2026-11-01): Every EEGNet number before this date was produced under a PyTorch-MPS bug (grouped convolutions return wrong values when the batch size is a multiple of 32; `docs/mps_groupconv_bug.md`). Rerun with the fix, EEGNet trained from scratch is *above* fine-tuned LaBraM on both motor-imagery datasets (82.2 vs. 79.1 and 70.7 vs. 65.8), and matches fine-tuned CBraMod (82.3 / 71.4). The earlier "LaBraM leads by 24 / 13.5 points and the lead shrinks outside the corpus" result is withdrawn. Every model drops by a similar amount from PhysioNet to Cho2017, including a CBraMod trained from random initialisation (62.4% on Cho2017), so that drop is dataset difficulty, not overlap. LaBraM still needs its 0.1–75 Hz pretraining band (8–30 Hz: 48.8% / 55.7%).
 - For seizure detection LaBraM raises fewer false alarms than EEGNet on both datasets (4.4× fewer on Siena LOSO, 1.6× on CHB-MIT) at lower sensitivity; its pooled event F1 is higher on both. Per patient, its median false-alarm rate is lower on both datasets (Siena LOSO p = 0.09, CHB-MIT p = 0.09, Wilcoxon; not significant on either); on CHB-MIT two patients produce most of its false alarms because a threshold chosen on validation patients does not transfer.
-- Averaging LaBraM and EEGNet helped only in the original 7-fold Siena scheme (event F1 0.43); it did not hold under leave-one-patient-out or on CHB-MIT. Distilling LaBraM into EEGNet did not keep its low false-alarm rate.
+- Averaging LaBraM and EEGNet helped only in the original 7-fold Siena scheme (event F1 0.46); it did not hold under leave-one-patient-out or on CHB-MIT. Distilling LaBraM into EEGNet did not keep its low false-alarm rate.
 
-> 中文研究记录：[README.zh-CN.md](README.zh-CN.md)  
 > Full matched-comparison notes: [FINDINGS_labram_vs_eegnet.md](FINDINGS_labram_vs_eegnet.md)
 
-## Inspect the result in one minute
+## Check the saved results
 
 ```bash
 python3 scripts/summarize_results.py
@@ -36,9 +35,9 @@ This command uses only Python's standard library, reads the committed JSON files
 
 ![Split-A mean held-out accuracy with population standard deviation across ten subjects](docs/heldout-results.png)
 
-## Results at a glance
+## Split A results (PhysioNet)
 
-The matched comparison used separate training data, a **5-subject validation cohort**, and a **10-subject held-out test cohort**.
+The matched comparison used separate training data, a 5-subject validation cohort, and a 10-subject held-out test cohort.
 
 | Model and protocol | Held-out result |
 |---|---:|
@@ -48,11 +47,11 @@ The matched comparison used separate training data, a **5-subject validation coh
 | LaBraM linear probe, 0.1–75 Hz | 54.2% ± 4.9% |
 | **LaBraM full fine-tune, 0.1–75 Hz** | **78.4% ± 16.4%, kappa +0.58** |
 
-The independent validation cohort reached approximately **72%** under the successful broadband setup. Eight of ten held-out test subjects scored between 67% and 100%, while two remained near chance.
+The independent validation cohort reached approximately 72% under the successful broadband setup. Eight of ten held-out test subjects scored between 67% and 100%, while two remained near chance.
 
 ## Replication across subject splits
 
-The table above is one subject split (Split A); its ±16.4% is variation across the ten held-out subjects. To check whether the headline survives a different choice of subjects, I re-ran **all six configurations, including a broadband EEGNet baseline, on 4 independent subject splits** (`run_matrix_robust.sh` + `step3d_matrix.py`, results in `step3c_fullmatrix_results.json`). Values are mean ± population SD **across splits** (`python3 scripts/summarize_results.py` recomputes them):
+The table above is one subject split (Split A); its ±16.4% is variation across the ten held-out subjects. To check whether the headline survives a different choice of subjects, I re-ran all six configurations, including a broadband EEGNet baseline, on 4 independent subject splits (`run_matrix_robust.sh` + `step3d_matrix.py`, results in `step3c_fullmatrix_results.json`). Values are mean ± population SD across splits (`python3 scripts/summarize_results.py` recomputes them):
 
 | Model | 8–30 Hz | 0.1–75 Hz |
 |---|---:|---:|
@@ -66,10 +65,10 @@ The original 78.4% sits in the middle of LaBraM's distribution. EEGNet rows reru
 
 ## Remaining limitations
 
-- Split-level variance is small, but **subject-level variance is large**: within a split, 1–2 of 10 held-out subjects remain near chance.
+- Split-level variance is small, but subject-level variance is large: within a split, 1–2 of 10 held-out subjects remain near chance.
 - Full fine-tuning reaches ~99.6% training accuracy; early stopping and the pretrained prior keep it generalizing, but overfitting is a real concern.
 - Four splits is still a small replication, and all runs use one dataset and one task.
-- **Pretraining overlap:** both PhysioNet Motor Movement/Imagery and the Siena Scalp EEG Database are in LaBraM's self-supervised pretraining corpus (Jiang et al., ICLR 2024, Appendix). LaBraM has therefore seen unlabeled recordings of the held-out test subjects, which EEGNet has not. "Held-out" here means held out from fine-tuning, and the comparison favors LaBraM. After the 2026-11-01 correction LaBraM has no motor-imagery gain over EEGNet to inflate (79.1 vs. 82.2 on PhysioNet, 65.8 vs. 70.7 on Cho2017); see [the held-out replication](#held-out-replication-datasets-outside-labrams-pretraining-corpus).
+- Pretraining overlap: both PhysioNet Motor Movement/Imagery and the Siena Scalp EEG Database are in LaBraM's self-supervised pretraining corpus (Jiang et al., ICLR 2024, Appendix). LaBraM has therefore seen unlabeled recordings of the held-out test subjects, which EEGNet has not. "Held-out" here means held out from fine-tuning, and the comparison favors LaBraM. After the 2026-11-01 correction LaBraM has no motor-imagery gain over EEGNet to inflate (79.1 vs. 82.2 on PhysioNet, 65.8 vs. 70.7 on Cho2017); see [the held-out replication](#held-out-replication-datasets-outside-labrams-pretraining-corpus).
 
 ## Follow-up study: patient-independent seizure detection (SzCORE)
 
@@ -93,12 +92,12 @@ evaluated with the [SzCORE](https://arxiv.org/abs/2402.13005) protocol.
 
 ![Sensitivity vs. false alarms per 24 h](seizure/figure_seizure_tradeoff.png)
 
-What this shows:
+Notes:
 
-- **Alone, LaBraM is a trade-off:** about 3× fewer false alarms (9.4 vs. 28.1 / 24 h) at lower sensitivity (0.34 vs. 0.45), and the higher pooled F1 (0.27 vs. 0.18). (All EEGNet rows rerun 2026-11-03 after the second, recursive MPS grouped-convolution fix; the 2026-11-01 rerun was still wrong at batch 64.)
-- **The two models make complementary errors.** Averaging their probabilities (weight, threshold and smoothing chosen on the validation patients; `seizure/ensemble.py`) keeps LaBraM's false-alarm rate (5.8 / 24 h) while recovering sensitivity (0.51), raising pooled F1 from 0.27 to 0.46.
-- **Failures are structured.** LaBraM caught 1 of 10 seizures of the only frontal-onset patient (EEGNet 2 of 10); two temporal-lobe patients (8 seizures) were missed by both models.
-- **Naive compression does not keep the advantage.** Distilling LaBraM into EEGNet (~9× faster on CPU, 5 vs. 48 ms per window) did not keep its low false-alarm rate (35.7 and 50.4 / 24 h), even with 30× more background data.
+- LaBraM alone: about 3× fewer false alarms (9.4 vs. 28.1 / 24 h) at lower sensitivity (0.34 vs. 0.45), and the higher pooled F1 (0.27 vs. 0.18). (All EEGNet rows rerun 2026-11-03 after the second, recursive MPS grouped-convolution fix; the 2026-11-01 rerun was still wrong at batch 64.)
+- Averaging their probabilities (weight, threshold and smoothing chosen on the validation patients; `seizure/ensemble.py`) keeps LaBraM's false-alarm rate (5.8 / 24 h) while recovering sensitivity (0.51), raising pooled F1 from 0.27 to 0.46.
+- LaBraM caught 1 of 10 seizures of the only frontal-onset patient (EEGNet 2 of 10); two temporal-lobe patients (8 seizures) were missed by both models.
+- Distilling LaBraM into EEGNet (~9× faster on CPU, 5 vs. 48 ms per window) did not keep its low false-alarm rate (35.7 and 50.4 / 24 h), even with 30× more background data.
 - No model here is clinically usable, and fold-to-fold variance is large with 14 patients.
 
 An earlier run (`seizure/archive_v1/`) used class weights on top of 1:5 sampling and a single validation
@@ -112,8 +111,8 @@ Reproduce: `seizure/run_all.sh` (download BIDS Siena to `~/mne_data/BIDS_Siena` 
 
 LaBraM's appendix lists both PhysioNet Motor Movement/Imagery and the Siena Scalp EEG Database among its pretraining datasets, so "held out" above means held out from fine-tuning, not unseen by the encoder. I repeated both studies, with the same code, on datasets that are not in that list (`heldout/`):
 
-- **Motor imagery: Cho et al. 2017** (GigaDB 100295; 52 subjects, left vs. right hand, 64-channel Biosemi). Common-average reference; amplitudes were about 9× PhysioNet's, so one global constant (fixed before training) matched the median 8–30 Hz channel SD to PhysioNet. Same 4 random splits of 10 test / 5 validation subjects. `MI_DATASET=cho2017 python step3d_matrix.py ...`
-- **Seizure detection: BIDS CHB-MIT** (Zenodo 10259996; 23 patients, 187 seizures, 980 h). Stored as an 18-channel bipolar montage, so EEGNet uses the bipolar channels and LaBraM places each derivation at the midpoint of its two electrodes (as braindecode does for LaBraM's own bipolar channels). 8 folds of 3 test patients, 60 Hz notch, otherwise identical. `SZ_DATASET=chbmit python seizure/szcore_siena.py ...`
+- Motor imagery: Cho et al. 2017 (GigaDB 100295; 52 subjects, left vs. right hand, 64-channel Biosemi). Common-average reference; amplitudes were about 9× PhysioNet's, so one global constant (fixed before training) matched the median 8–30 Hz channel SD to PhysioNet. Same 4 random splits of 10 test / 5 validation subjects. `MI_DATASET=cho2017 python step3d_matrix.py ...`
+- Seizure detection: BIDS CHB-MIT (Zenodo 10259996; 23 patients, 187 seizures, 980 h). Stored as an 18-channel bipolar montage, so EEGNet uses the bipolar channels and LaBraM places each derivation at the midpoint of its two electrodes (as braindecode does for LaBraM's own bipolar channels). 8 folds of 3 test patients, 60 Hz notch, otherwise identical. `SZ_DATASET=chbmit python seizure/szcore_siena.py ...`
 
 | Cho2017 accuracy, mean ± SD over 4 splits | 8–30 Hz | 0.1–75 Hz |
 |---|---:|---:|
@@ -136,13 +135,13 @@ Per patient (Wilcoxon signed-rank), LaBraM's median false-alarm rate is lower on
 
 ![Per-patient false alarms, LaBraM vs. EEGNet](seizure/figure_fa_scatter.png)
 
-**Caveat:** the in-corpus and out-of-corpus datasets also differ in cohort (CHB-MIT is pediatric), montage and hardware, so the shrinkage is an upper bound on the effect of pretraining exposure, not an isolated estimate.
+Caveat: the in-corpus and out-of-corpus datasets also differ in cohort (CHB-MIT is pediatric), montage and hardware, so the shrinkage is an upper bound on the effect of pretraining exposure, not an isolated estimate.
 
 ## What changed the outcome
 
 With the conventional 8–30 Hz motor-imagery band, every method remained near chance on PhysioNet. Restoring 0.1–75 Hz input while keeping the comparison subject-disjoint produced the large gain, for the pretrained model and, after the 2026-11-01 correction, for EEGNet trained from scratch as well (82.2%). The band, not the pretraining, is what changed the outcome on this dataset.
 
-This creates a general evaluation lesson: **when transferring a pretrained model, preprocessing is part of the model contract.** A reasonable domain convention can still produce the wrong conclusion if it breaks that contract.
+The 8–30 Hz band is the usual choice for motor imagery, and on this dataset it hid the effect for every model.
 
 ## Experimental design
 
@@ -161,7 +160,7 @@ This creates a general evaluation lesson: **when transferring a pretrained model
 - Adapted temporal embeddings for the experiment's 1,000-sample windows.
 - Kept subject identities disjoint to prevent person-level leakage.
 
-## Results and source map
+## Files
 
 | Artifact | What it contains |
 | --- | --- |
@@ -174,7 +173,7 @@ This creates a general evaluation lesson: **when transferring a pretrained model
 | [step3b_broadband.py](step3b_broadband.py) | Broadband LaBraM experiment |
 | [FINDINGS_labram_vs_eegnet.md](FINDINGS_labram_vs_eegnet.md) | Historical investigation notes and remaining comparisons |
 
-These files live at the repository root, not in a `results/` directory. The historical notes include exploratory interpretations; the limitations above govern the strength of the headline result.
+The historical notes include exploratory interpretations; the limitations above govern the strength of the headline result.
 
 ## Training prerequisites
 
