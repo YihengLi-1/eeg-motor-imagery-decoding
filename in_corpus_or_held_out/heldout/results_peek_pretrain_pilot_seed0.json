@@ -1,0 +1,38 @@
+{
+ "none|frac1.0": [
+  {
+   "seed": 0,
+   "test_acc": 0.6815,
+   "val_acc": 0.794,
+   "ft_epochs": 16,
+   "pt_mse": null,
+   "minutes": 39.7
+  }
+ ],
+ "control|frac1.0": [
+  {
+   "seed": 0,
+   "test_acc": 0.6825,
+   "val_acc": 0.797,
+   "ft_epochs": 13,
+   "pt_mse": [
+    0.3322499394416809,
+    0.25298428237438203
+   ],
+   "minutes": 41.5
+  }
+ ],
+ "peek|frac1.0": [
+  {
+   "seed": 0,
+   "test_acc": 0.677,
+   "val_acc": 0.8,
+   "ft_epochs": 15,
+   "pt_mse": [
+    0.8095564842224121,
+    0.8418738767504692
+   ],
+   "minutes": 39.0
+  }
+ ]
+}

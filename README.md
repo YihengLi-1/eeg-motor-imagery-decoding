@@ -1,5 +1,7 @@
 # Cross-Subject EEG Motor-Imagery Decoding
 
+> **Update (2026-11-18).** The current version of the paper is *In-Corpus or Held-Out? An Audit and Controlled Tests of Pretraining Overlap in EEG Foundation Models* (Zenodo version 3.0, [doi:10.5281/zenodo.23423535](https://doi.org/10.5281/zenodo.23423535)). Its code and per-split results are in [`in_corpus_or_held_out/`](in_corpus_or_held_out/). The numbers below are from 3 November: the Cho2017 results were later recomputed after a preprocessing correction, and the comparison of LaBraM with EEGNet depends on the fine-tuning recipe.
+
 > Also in this repository: the [pretraining-overlap audit](docs/pretraining_overlap_eeg_fm.md) of 23 EEG foundation models (20 in the main table, 3 additions) plus an intracranial section, the [held-out leaderboard](docs/heldout_leaderboard.md), the [pretraining-disclosure spec](docs/pretraining_disclosure.md) for model cards, and the [NeurIPS 2026 challenge provenance sheet](docs/neurips2026_challenge_checkpoint_provenance.md).
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23423535.svg)](https://doi.org/10.5281/zenodo.23423535)

@@ -1,0 +1,140 @@
+{
+ "none|frac1.0": [
+  {
+   "seed": 0,
+   "test_acc": 0.699,
+   "val_acc": 0.813,
+   "ft_epochs": 19,
+   "pt_mse": null,
+   "test_recon_after_pt": 0.9057880207975354,
+   "minutes": 24.4
+  },
+  {
+   "seed": 1,
+   "test_acc": 0.6859999999999999,
+   "val_acc": 0.721,
+   "ft_epochs": 24,
+   "pt_mse": null,
+   "test_recon_after_pt": 0.9266512196623393,
+   "minutes": 30.6
+  },
+  {
+   "seed": 2,
+   "test_acc": 0.6825,
+   "val_acc": 0.753,
+   "ft_epochs": 29,
+   "pt_mse": null,
+   "test_recon_after_pt": 0.9126966158254403,
+   "minutes": 36.5
+  },
+  {
+   "seed": 3,
+   "test_acc": 0.7463333333333333,
+   "val_acc": 0.743,
+   "ft_epochs": 28,
+   "pt_mse": null,
+   "test_recon_after_pt": 0.8232197405362924,
+   "minutes": 35.3
+  }
+ ],
+ "control|frac1.0": [
+  {
+   "seed": 0,
+   "test_acc": 0.6745,
+   "val_acc": 0.799,
+   "ft_epochs": 12,
+   "pt_mse": [
+    0.5577154755592346,
+    0.15293703079223633
+   ],
+   "test_recon_after_pt": 0.5329055078194223,
+   "minutes": 18.7
+  },
+  {
+   "seed": 1,
+   "test_acc": 0.6789166666666667,
+   "val_acc": 0.722,
+   "ft_epochs": 27,
+   "pt_mse": [
+    0.23351609706878662,
+    0.11984732039272786
+   ],
+   "test_recon_after_pt": 0.5999693880972645,
+   "minutes": 36.8
+  },
+  {
+   "seed": 2,
+   "test_acc": 0.6759999999999999,
+   "val_acc": 0.741,
+   "ft_epochs": 14,
+   "pt_mse": [
+    0.4162379503250122,
+    0.192592304199934
+   ],
+   "test_recon_after_pt": 0.6302806218925278,
+   "minutes": 21.1
+  },
+  {
+   "seed": 3,
+   "test_acc": 0.7485833333333334,
+   "val_acc": 0.741,
+   "ft_epochs": 14,
+   "pt_mse": [
+    0.5702939033508301,
+    0.2008020855486393
+   ],
+   "test_recon_after_pt": 0.30021277777523114,
+   "minutes": 22.7
+  }
+ ],
+ "peek|frac1.0": [
+  {
+   "seed": 0,
+   "test_acc": 0.6910000000000001,
+   "val_acc": 0.795,
+   "ft_epochs": 18,
+   "pt_mse": [
+    0.8345382213592529,
+    0.45688973143696787
+   ],
+   "test_recon_after_pt": 0.3530723378987996,
+   "minutes": 25.9
+  },
+  {
+   "seed": 1,
+   "test_acc": 0.6995,
+   "val_acc": 0.73,
+   "ft_epochs": 17,
+   "pt_mse": [
+    1.000449299812317,
+    0.42686546966433525
+   ],
+   "test_recon_after_pt": 0.3781503620809634,
+   "minutes": 25.1
+  },
+  {
+   "seed": 2,
+   "test_acc": 0.697,
+   "val_acc": 0.746,
+   "ft_epochs": 13,
+   "pt_mse": [
+    1.496651530265808,
+    0.4114761263132095
+   ],
+   "test_recon_after_pt": 0.3534892242267853,
+   "minutes": 19.9
+  },
+  {
+   "seed": 3,
+   "test_acc": 0.7537499999999999,
+   "val_acc": 0.748,
+   "ft_epochs": 14,
+   "pt_mse": [
+    0.3180965781211853,
+    0.14528861381113528
+   ],
+   "test_recon_after_pt": 0.2867273991894575,
+   "minutes": 24.0
+  }
+ ]
+}

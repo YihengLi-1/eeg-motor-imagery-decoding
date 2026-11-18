@@ -1,0 +1,64 @@
+{
+  "results": {
+    "fullFT|broad_0.1-75": [
+      {
+        "seed": 0,
+        "mean_acc": 0.6655,
+        "mean_kappa": 0.33100000000000007,
+        "train_acc_last": 0.99,
+        "per_subject": [
+          {
+            "subject": 29,
+            "acc": 0.565,
+            "kappa": 0.13
+          },
+          {
+            "subject": 38,
+            "acc": 0.66,
+            "kappa": 0.31999999999999995
+          },
+          {
+            "subject": 12,
+            "acc": 0.605,
+            "kappa": 0.20999999999999996
+          },
+          {
+            "subject": 35,
+            "acc": 0.52,
+            "kappa": 0.040000000000000036
+          },
+          {
+            "subject": 3,
+            "acc": 0.775,
+            "kappa": 0.55
+          },
+          {
+            "subject": 31,
+            "acc": 0.615,
+            "kappa": 0.22999999999999998
+          },
+          {
+            "subject": 41,
+            "acc": 0.77,
+            "kappa": 0.54
+          },
+          {
+            "subject": 33,
+            "acc": 0.53,
+            "kappa": 0.06000000000000005
+          },
+          {
+            "subject": 27,
+            "acc": 0.64,
+            "kappa": 0.28
+          },
+          {
+            "subject": 5,
+            "acc": 0.975,
+            "kappa": 0.95
+          }
+        ]
+      }
+    ]
+  }
+}
