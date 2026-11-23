@@ -1,5 +1,7 @@
 # Repro for pytorch/pytorch#202452: tall-filter depthwise conv2d on MPS is wrong at some batch sizes,
-# and the BACKWARD pass (weight grad and input grad) is wrong as well, not only the forward pass.
+# and the gradients computed from that output are wrong as well.
+# Correction, 23 Nov 2026: the backward operations themselves are correct (they match CPU when the upstream gradient is fixed,
+# see backward_alone.py); the gradient errors printed below are the forward error going through the loss. Fix: pytorch/pytorch#206266.
 # Layer = EEGNet spatial conv (braindecode): Conv2d(8, 16, (64, 1), groups=8), input (batch, 8, 64, T).
 import torch, torch.nn.functional as F
 

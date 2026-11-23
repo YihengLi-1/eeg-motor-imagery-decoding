@@ -27,9 +27,16 @@ Our EEGNet / probe / randFT recipe uses batch 32 → EEGNet broken; fullFT recip
 Already reported as [pytorch/pytorch#202452](https://github.com/pytorch/pytorch/issues/202452) (opened 2026-10-28, high priority,
 "Conv2d with a tall filter (height 64-255) silently returns wrong results at some batch sizes"); maintainer Isalia20 is
 migrating conv2d from MPSGraph to a Metal kernel. #188335 (closed 2026-07-06) fixed the same defect only for filter
-height >= 256. What that report does not say and we can add: the backward pass is wrong too (weight- and input-gradient
-relative error about 1.0), and the (1,16) separable depthwise conv is unaffected, so it is the tall filter, not `groups>1`
+height >= 256. What that report does not say and we can add: the gradients are unusable too (weight- and input-gradient
+relative error about 1.0 when the loss depends on the output), and the (1,16) separable depthwise conv is unaffected, so it is the tall filter, not `groups>1`
 per se. Repro + output + draft comment: `docs/pytorch_issue/`. Posted 2026-11-01: https://github.com/pytorch/pytorch/issues/202452#issuecomment-6569066843
+
+## Correction (2026-11-23)
+The backward operations themselves are correct. With a fixed upstream gradient (`out.backward(g)`, the same `g` on CPU and MPS)
+the weight and input gradients match CPU to about 1e-6 at batch 32 and 64, where the forward output is still wrong
+(`docs/pytorch_issue/backward_alone.py`). The gradient errors reported on 1 November were the forward error going through the
+loss. Upstream fix: [pytorch/pytorch#206266](https://github.com/pytorch/pytorch/pull/206266) (open on 23 November), which routes
+these convolutions to the Metal kernel.
 
 ## Fix
 `heldout/mps_groupconv.py` patches `torch.nn.functional.conv1d/conv2d` to run grouped convolutions on MPS in two
