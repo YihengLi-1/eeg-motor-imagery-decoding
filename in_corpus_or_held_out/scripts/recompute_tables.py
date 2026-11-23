@@ -157,22 +157,37 @@ if "--tex" in sys.argv:
         if all(s in rows for s in range(4)):
             out[f"OldProbe{tag}"] = f1(np.mean([100 * rows[s]["mean_acc"] for s in range(4)]))
             out[f"OldProbe{tag}train"] = f"{min(100 * rows[s]['train_acc_last'] for s in range(4)):.0f}--{max(100 * rows[s]['train_acc_last'] for s in range(4)):.0f}"
-    # Appendix D, LaBraM on its own channel embeddings (step3d_matrix.py nativeFT) vs the interpolation wrapper, splits 0-1
+    # Appendix D, LaBraM on its own channel embeddings (step3d_matrix.py nativeFT) vs the interpolation wrapper: 64 channels on
+    # every split it finished on both datasets (as for origFT below); 21 sensorimotor channels of PhysioNet on splits 0-1 only
     nat = {ds: acc_by_seed(res[ds], "nativeFT|broad_0.1-75") for ds in FILES}
+    sn = sorted(set(nat["PhysioNet"]) & set(nat["Cho2017"]) & set(seeds))
+    if len(sn) >= 2:
+        gn = lambda a: np.array([a[s] for s in sn]); ix = [seeds.index(s) for s in sn]
+        dN = gn(nat["PhysioNet"]) - gn(nat["Cho2017"])
+        ci = lambda t: (sg(t[0]), f"{sg(t[1])} to {sg(t[2])}")
+        out.update({"NatN": str(len(sn)), "NatLP": f1(gn(nat["PhysioNet"]).mean()), "NatLC": f1(gn(nat["Cho2017"]).mean()),
+                    "IntLP": f1(gn(A["PhysioNet", L]).mean()), "IntLC": f1(gn(A["Cho2017", L]).mean()),
+                    "NatDrop": f1(dN.mean()), "IntDrop": f1(drop[L][ix].mean()), "NatEP": f1(gn(A["PhysioNet", E]).mean())})
+        for tag, ds in [("P", "PhysioNet"), ("C", "Cho2017")]:          # own embeddings minus wrapper
+            out[f"NatmI{tag}"], out[f"NatmI{tag}ci"] = ci(nb_ci(gn(nat[ds]) - gn(A[ds, L]), RATIO[ds]))
+        out["NatmEP"], out["NatmEPci"] = ci(nb_ci(gn(nat["PhysioNet"]) - gn(A["PhysioNet", E]), RATIO["PhysioNet"]))
+        for tag, b in [("C", C), ("E", E), ("I", L)]:                    # difference in drops; I = against the wrapper
+            out[f"NatDid{tag}"], out[f"NatDid{tag}ci"] = ci(nb_ci(dN - drop[b][ix], RATIO_DID))
+        print(f"native LaBraM ({len(sn)} splits {sn}): PhysioNet {out['NatLP']} vs {out['IntLP']} interpolated ({out['NatmIP']}, {out['NatmIPci']}), "
+              f"Cho2017 {out['NatLC']} vs {out['IntLC']} ({out['NatmIC']}, {out['NatmICci']}); drop {out['NatDrop']} vs {out['IntDrop']}; "
+              f"difference in drops vs CBraMod {out['NatDidC']} ({out['NatDidCci']}), vs EEGNet {out['NatDidE']} ({out['NatDidEci']}), "
+              f"vs the wrapper {out['NatDidI']} ({out['NatDidIci']}); native - EEGNet on PhysioNet {out['NatmEP']} ({out['NatmEPci']})")
     r21p = load(M21["PhysioNet"]) if os.path.exists(M21["PhysioNet"]) else {}
     nat21 = acc_by_seed(r21p, "nativeFT|broad_0.1-75")
     S2 = [0, 1]
-    if all(s in nat[ds] for ds in FILES for s in S2) and all(s in nat21 for s in S2):
+    if all(s in nat["PhysioNet"] for s in S2) and all(s in nat21 for s in S2):
         mean2 = lambda a: np.mean([a[s] for s in S2])
-        nP, nC, iP, iC = mean2(nat["PhysioNet"]), mean2(nat["Cho2017"]), mean2(A["PhysioNet", L]), mean2(A["Cho2017", L])
-        n21, i21 = mean2(nat21), mean2(acc_by_seed(r21p, MODELS[L]))
-        out.update({"NatLP": f1(nP), "NatLC": f1(nC), "IntLP": f1(iP), "IntLC": f1(iC), "NatDrop": f1(nP - nC), "IntDrop": f1(iP - iC),
-                    "NatMot": f1(n21), "IntMot": f1(i21), "NatMotLoss": f1(nP - n21), "IntMotLoss": f1(iP - i21),
-                    "NatEP": f1(mean2(A["PhysioNet", E]))})
+        nP, iP, n21, i21 = mean2(nat["PhysioNet"]), mean2(A["PhysioNet", L]), mean2(nat21), mean2(acc_by_seed(r21p, MODELS[L]))
+        out.update({"NatMot": f1(n21), "IntMot": f1(i21), "NatMotLoss": f1(nP - n21), "IntMotLoss": f1(iP - i21)})
         for tag, m in [("E", E), ("C", C)]:
             out[f"NatMotLoss{tag}"] = f1(mean2(A["PhysioNet", m]) - mean2(acc_by_seed(r21p, MODELS[m])))
-        print(f"native LaBraM (splits 0-1): PhysioNet {nP:.1f} vs {iP:.1f} interpolated, Cho2017 {nC:.1f} vs {iC:.1f}; drop {nP - nC:.1f} vs {iP - iC:.1f}; "
-              f"21 channels {n21:.1f} (loss {nP - n21:.1f}) vs {i21:.1f} (loss {iP - i21:.1f}); EEGNet loss {out['NatMotLossE']}, CBraMod {out['NatMotLossC']}")
+        print(f"native LaBraM, 21 channels (splits 0-1): {n21:.1f} (loss {nP - n21:.1f}) vs {i21:.1f} (loss {iP - i21:.1f}); "
+              f"EEGNet loss {out['NatMotLossE']}, CBraMod {out['NatMotLossC']}")
     # Appendix D, LaBraM's own fine-tuning recipe (step3d_matrix.py origFT: own channel embeddings, AdamW, layer decay 0.65,
     # warm-up, 50 epochs), on every split it finished on both datasets, against the other models on the same splits
     org = {ds: acc_by_seed(res[ds], "origFT|broad_0.1-75") for ds in FILES}
