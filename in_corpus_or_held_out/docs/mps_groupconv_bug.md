@@ -2,7 +2,8 @@
 
 ## What is wrong
 On torch 2.14.1 (macOS, MPS backend), `conv2d` / `conv1d` with `groups > 1` and a tall kernel returns wrong forward
-and backward results whenever the batch size is a multiple of 32. The upstream report describes the trigger as a
+results whenever the batch size is a multiple of 32 (the gradients are then wrong too, because they are computed from that output;
+the backward operations themselves match CPU when given the same upstream gradient). The upstream report describes the trigger as a
 filter height of 64 to 255. In this repository the affected layer is EEGNet's spatial convolution (8 -> 16 channels,
 kernel 64 x 1, groups 8):
 
@@ -26,6 +27,14 @@ CPU reference at batch 32, 64 and 128 (forward and weight gradient) and raises i
 `step3d_matrix.py`, `seizure/szcore_siena.py` and `heldout/frozen_probe.py`.
 
 Check: `python heldout/mps_groupconv.py`.
+
+## Correction (23 November 2026)
+The seizure models were never affected. With 19 channels (Siena) or 18 (CHB-MIT) EEGNet's spatial kernel is 19 x 1 or 18 x 1, and both that
+convolution and the whole network match a CPU reference at batch sizes 16, 32, 64, 128 and 256 (`../docs/pytorch_issue/seizure_shapes.py` at the repository root, torch 2.14.1);
+only the 64 x 1 kernel of the 64-channel motor-imagery EEGNet fails. The seizure EEGNet was nevertheless retrained twice, so three training runs exist:
+26.4, 24.2 and 33.7 false alarms per 24 h on Siena (leave-one-patient-out) and 12.4, 18.3 and 16.6 on CHB-MIT; LaBraM was not retrained (7.7 and 10.2).
+The differences between those runs are run-to-run variation, not the defect. Statements elsewhere in this file that the earlier seizure numbers were
+invalid because of the defect are wrong.
 
 ## Which results were rerun
 Every EEGNet result in the paper (motor imagery, both datasets and bands; seizure detection) was produced with the
